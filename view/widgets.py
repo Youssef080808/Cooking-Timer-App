@@ -1,9 +1,11 @@
-"""Reusable widgets: the rounded button and the starry space background."""
+"""Reusable widgets: the rounded button, the starry space background,
+the Screen base class and the top bar."""
 
 import math
 import random
 import tkinter as tk
 import tkinter.font as tkfont
+from tkinter import messagebox
 
 from view.theme import blend
 
@@ -272,6 +274,11 @@ class SpaceBackground(tk.Canvas):
         self._constellation = constellation
         self.bind("<Configure>", lambda event: self.redraw())
 
+    @property
+    def theme(self):
+        """The Theme this background is drawn in."""
+        return self._theme
+
     def set_theme(self, theme):
         """Redraw the sky in another theme."""
         self._theme = theme
@@ -279,8 +286,9 @@ class SpaceBackground(tk.Canvas):
         self.redraw()
 
     def redraw(self):
-        """Draw the whole sky again (everything tagged "space")."""
+        """Draw everything again: first the sky, then the content on top."""
         self.delete("space")
+        self.delete("content")
         width, height = self.winfo_width(), self.winfo_height()
         if width <= 1:
             return  # not on screen yet; <Configure> will call us again
@@ -293,6 +301,14 @@ class SpaceBackground(tk.Canvas):
         self._draw_planet(width, height)
         # Keep the sky behind anything else drawn on this canvas.
         self.tag_lower("space")
+        self.draw_content(width, height)
+
+    def draw_content(self, width, height):
+        """Draw what goes on top of the sky (text, the dial, ...).
+
+        Does nothing here; screens replace it. Anything drawn should be
+        tagged "content" so it is cleared before the next redraw.
+        """
 
     # ----- The parts of the sky -----
 
@@ -300,10 +316,25 @@ class SpaceBackground(tk.Canvas):
         color = self._theme.grid
         if not color:
             return
-        for x in range(0, width, self.GRID_SIZE):
+        # Start the lines where the window's grid would be, so the grid
+        # lines up across the top bar and the screen below it.
+        left, top = self._position_in_window()
+        first_x = -left % self.GRID_SIZE
+        first_y = -top % self.GRID_SIZE
+        for x in range(first_x, width, self.GRID_SIZE):
             self.create_line(x, 0, x, height, fill=color, tags="space")
-        for y in range(0, height, self.GRID_SIZE):
+        for y in range(first_y, height, self.GRID_SIZE):
             self.create_line(0, y, width, y, fill=color, tags="space")
+
+    def _position_in_window(self):
+        """Where this canvas's top-left corner is inside the window."""
+        x = y = 0
+        widget = self
+        while widget is not None and widget is not widget.winfo_toplevel():
+            x += widget.winfo_x()
+            y += widget.winfo_y()
+            widget = widget.master
+        return x, y
 
     def _draw_nebulas(self, width, height):
         colors = self._theme.nebula
@@ -371,3 +402,114 @@ class SpaceBackground(tk.Canvas):
                          fill=blend(color, "#FFFFFF", 0.25), outline="", tags="space")
         self.create_arc(*box, start=180, extent=180, style="arc", outline=ring,
                         width=2, tags="space")
+
+
+class Screen(SpaceBackground):
+    """The base for every screen of the app, and for the top bar.
+
+    A screen is a starry background with buttons and text on it. A screen
+    never decides what its buttons do. Instead a controller tells it,
+    for example:
+        find_screen.connect(go_back=app.show_dial_screen)
+    and the screen calls that function when Go Back is pressed. This
+    keeps the views and the controllers separate (MVC).
+    """
+
+    def __init__(self, parent, theme, fonts, **sky_options):
+        super().__init__(parent, theme, **sky_options)
+        self.fonts = fonts
+        self._handlers = {}   # action name -> function to call
+        self._buttons = []    # buttons to recolour when the theme changes
+
+    def connect(self, **handlers):
+        """Say which function to call for each action, e.g. connect(go_back=f)."""
+        self._handlers.update(handlers)
+
+    def fire(self, action, *args):
+        """Call the function connected to `action` (if there is one)."""
+        handler = self._handlers.get(action)
+        if handler is not None:
+            handler(*args)
+
+    def add_button(self, text, action, **options):
+        """Make a RoundedButton on this screen that fires `action` when pressed."""
+        button = RoundedButton(self, text, lambda: self.fire(action),
+                               self.theme, self.fonts, **options)
+        self._buttons.append(button)
+        return button
+
+    def place_widget(self, widget, x, y, anchor="center"):
+        """Put a widget on the screen at (x, y). Call it from draw_content()."""
+        self.create_window(x, y, window=widget, anchor=anchor, tags="content")
+
+    def set_theme(self, theme):
+        """Redraw the screen and recolour its buttons."""
+        super().set_theme(theme)
+        for button in self._buttons:
+            button.set_theme(theme)
+
+
+class TopBar(Screen):
+    """The strip across the top of the window.
+
+    It shows the app's name, the light/dark button and a small About button.
+    Actions it reports:
+      toggle_theme - the light/dark button was pressed
+    The About button is handled here, because it only shows information.
+    """
+
+    HEIGHT = 56
+
+    ABOUT_TEXT = (
+        "Cooking Timer\n"
+        "\n"
+        "Privacy\n"
+        "• Everything stays on this computer. The app never connects to the internet.\n"
+        "• Your recipes are saved in the file data/recipes.json.\n"
+        "• Your light/dark choice is saved in the file data/settings.json.\n"
+        "• Nothing else is collected or saved.\n"
+        "\n"
+        "Using the keyboard\n"
+        "• Tab moves between buttons. Enter or Space presses the button with the blue ring.\n"
+        "\n"
+        "Accessibility note\n"
+        "• Screen readers may not be able to read this app, because Tkinter "
+        "has very little support for them."
+    )
+
+    def __init__(self, parent, theme, fonts):
+        super().__init__(parent, theme, fonts, seed=7, height=self.HEIGHT)
+        # Buttons are made left to right, so Tab visits them in that order.
+        # The light/dark button is made with the longer label first so it is
+        # wide enough for both labels; the real label is set straight after.
+        self.theme_button = self.add_button("☀ Light mode", "toggle_theme", style="small")
+        self.theme_button.set_text(self._theme_label(theme))
+        self.about_button = self.add_button("About", "about", style="small")
+        self.connect(about=self.show_about)
+
+    def draw_content(self, width, height):
+        t = self.theme
+        middle = height / 2
+        # A little gold sun, like the middle of the dial, then the app name.
+        self.create_oval(18, middle - 8, 34, middle + 8, fill=t.gold, outline="", tags="content")
+        self.create_text(44, middle, text="Cooking Timer", anchor="w",
+                         font=self.fonts.heading, fill=t.accent_text, tags="content")
+        # A faint gold line between the top bar and the screen.
+        self.create_line(0, height - 1, width, height - 1,
+                         fill=blend(t.background, t.gold_ring, 0.4), tags="content")
+        # The two small buttons, on the right.
+        self.place_widget(self.about_button, width - 12, middle, anchor="e")
+        about_width = int(self.about_button["width"])
+        self.place_widget(self.theme_button, width - 12 - about_width - 6, middle, anchor="e")
+
+    def set_theme(self, theme):
+        super().set_theme(theme)
+        self.theme_button.set_text(self._theme_label(theme))
+
+    def show_about(self):
+        messagebox.showinfo("About & privacy", self.ABOUT_TEXT, parent=self)
+
+    @staticmethod
+    def _theme_label(theme):
+        """The button names the mode it switches to."""
+        return "☀ Light mode" if theme.name == "dark" else "☾ Dark mode"
