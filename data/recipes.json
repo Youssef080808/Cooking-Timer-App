@@ -1,0 +1,177 @@
+{
+  "recipes": [
+    {
+      "name": "Soft-Boiled Eggs",
+      "author": "Sample Recipe",
+      "time_seconds": 390,
+      "ingredients": [
+        "2 large eggs, straight from the fridge",
+        "Water for boiling",
+        "A pinch of salt"
+      ],
+      "steps": [
+        "Bring a small pot of water to a gentle boil.",
+        "Lower the eggs in with a spoon and press Start.",
+        "When the timer ends, move the eggs to cold water for 1 minute.",
+        "Tap the top, peel it off and enjoy with toast."
+      ]
+    },
+    {
+      "name": "French Press Coffee",
+      "author": "Sample Recipe",
+      "time_seconds": 240,
+      "ingredients": [
+        "30 g coarsely ground coffee",
+        "500 ml water, just off the boil"
+      ],
+      "steps": [
+        "Put the coffee in the French press.",
+        "Pour in the hot water and press Start.",
+        "When the timer ends, push the plunger down slowly.",
+        "Pour and enjoy right away."
+      ]
+    },
+    {
+      "name": "Spaghetti Al Dente",
+      "author": "Sample Recipe",
+      "time_seconds": 540,
+      "ingredients": [
+        "200 g spaghetti",
+        "A large pot of water",
+        "1 tbsp salt",
+        "Your favourite sauce"
+      ],
+      "steps": [
+        "Bring the water to a rolling boil and add the salt.",
+        "Add the spaghetti, stir, and press Start.",
+        "Stir now and then so it doesn't stick.",
+        "When the timer ends, taste a strand: it should be tender with a little bite.",
+        "Drain, keeping a splash of pasta water for the sauce."
+      ]
+    },
+    {
+      "name": "Chocolate Chip Cookies",
+      "author": "Sample Recipe",
+      "time_seconds": 660,
+      "ingredients": [
+        "1/2 cup butter, softened",
+        "1/2 cup brown sugar",
+        "1/4 cup white sugar",
+        "1 egg",
+        "1 tsp vanilla",
+        "1 1/4 cups flour",
+        "1/2 tsp baking soda",
+        "1/4 tsp salt",
+        "1 cup chocolate chips"
+      ],
+      "steps": [
+        "Heat the oven to 180°C (350°F) and line a tray with parchment paper.",
+        "Beat the butter and both sugars until fluffy, then mix in the egg and vanilla.",
+        "Stir in the flour, baking soda and salt, then fold in the chocolate chips.",
+        "Scoop tablespoon-sized balls onto the tray, 5 cm apart.",
+        "Put the tray in the oven and press Start.",
+        "When the timer ends, let the cookies cool on the tray for 5 minutes."
+      ]
+    },
+    {
+      "name": "Fluffy White Rice",
+      "author": "Sample Recipe",
+      "time_seconds": 1080,
+      "ingredients": [
+        "1 cup long-grain white rice",
+        "1 1/2 cups water",
+        "1/2 tsp salt",
+        "1 tsp butter (optional)"
+      ],
+      "steps": [
+        "Rinse the rice until the water runs clear.",
+        "Bring the rice, water, salt and butter to a boil.",
+        "Cover, turn the heat to low and press Start.",
+        "When the timer ends, turn off the heat and leave it covered for 5 minutes.",
+        "Fluff with a fork and serve."
+      ]
+    },
+    {
+      "name": "Roasted Vegetables",
+      "author": "Sample Recipe",
+      "time_seconds": 1800,
+      "ingredients": [
+        "2 carrots",
+        "1 red pepper",
+        "1 zucchini",
+        "1 red onion",
+        "2 tbsp olive oil",
+        "Salt and pepper"
+      ],
+      "steps": [
+        "Heat the oven to 220°C (425°F).",
+        "Cut the vegetables into bite-sized pieces.",
+        "Toss them with the oil, salt and pepper and spread them on a baking tray.",
+        "Put the tray in the oven and press Start.",
+        "Halfway through, press Stop, flip the vegetables, then press Start again.",
+        "When the timer ends, check that they are golden at the edges."
+      ]
+    },
+    {
+      "name": "Banana Bread",
+      "author": "Sample Recipe",
+      "time_seconds": 3600,
+      "ingredients": [
+        "3 ripe bananas",
+        "1/3 cup melted butter",
+        "3/4 cup sugar",
+        "1 egg, beaten",
+        "1 tsp vanilla",
+        "1 tsp baking soda",
+        "A pinch of salt",
+        "1 1/2 cups flour"
+      ],
+      "steps": [
+        "Heat the oven to 175°C (350°F) and grease a loaf pan.",
+        "Mash the bananas, then stir in the melted butter.",
+        "Mix in the sugar, egg, vanilla, baking soda and salt.",
+        "Fold in the flour until just combined and pour into the pan.",
+        "Put the pan in the oven and press Start.",
+        "When the timer ends, check that a toothpick comes out clean, then cool for 10 minutes."
+      ]
+    },
+    {
+      "name": "Slow-Cooker Chili",
+      "author": "Sample Recipe",
+      "time_seconds": 21600,
+      "ingredients": [
+        "500 g ground beef",
+        "1 onion, chopped",
+        "2 cloves garlic, minced",
+        "1 can (796 ml) diced tomatoes",
+        "1 can (540 ml) kidney beans, drained",
+        "2 tbsp chili powder",
+        "1 tsp cumin",
+        "Salt and pepper"
+      ],
+      "steps": [
+        "Brown the beef with the onion and garlic in a pan.",
+        "Move everything to the slow cooker and add the rest of the ingredients.",
+        "Stir, cover, set the cooker to low and press Start.",
+        "When the timer ends, taste and add more seasoning if needed."
+      ]
+    },
+    {
+      "name": "Overnight Oats",
+      "author": "Sample Recipe",
+      "time_seconds": 28800,
+      "ingredients": [
+        "1/2 cup rolled oats",
+        "1/2 cup milk",
+        "1/4 cup yogurt",
+        "1 tsp maple syrup",
+        "Berries for the top"
+      ],
+      "steps": [
+        "Stir the oats, milk, yogurt and maple syrup together in a jar.",
+        "Close the jar, put it in the fridge and press Start.",
+        "When the timer ends, add the berries and eat it cold."
+      ]
+    }
+  ]
+}
