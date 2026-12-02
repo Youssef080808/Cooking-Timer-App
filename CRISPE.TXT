@@ -1,0 +1,23 @@
+## Context:
+
+I want to write a cooking timer app based on the requirements, instructions, rubric in the assignment file. I'm doing only the individual section of the assignment so ignore the group section. I gave you also three pictures (two of them are designs the professor made for two of the pages and the other is a use-case he made). I also gave you a storyboard and use-case diagram (different one) pdf files that the professor also made for the app. The app has to be in Python 3 with a Tkinter GUI (it's a desktop app not a website) and without the online components, so no get online recipe, no public library of recipes and no server API call. The recipes only come from a local file. If the documents don't match each other ask me which one to follow.
+
+## Role
+
+You are a senior app developer with 20 years of experience in Python and Tkinter
+
+## Instructions
+
+Make the app while following the assignment instructions, rubric and requirements, and based on the documents and pictures I provided for you. Don't make the whole app at once: first give me the plan for the classes and files, then make it one class or screen at a time and wait for me to review each part before continuing. The app needs: set time with the dial or a preset, start and stop timer, a find recipe button that opens the find recipe screen with the list of local recipes and select and cancel, a go back button to the dial and preset screen, and an error popup for a bad selection with an OK button that goes back to the find recipe screen. For the Dial and preset screen, design the timer itself using the design prompt i gave you (only use it for the look since the app is Tkinter) and you apply the numbers, hands and other things that would make it look like a clock. Design the rest of the color theme and app based on this prompt such as the app matches the clock/timer itself. For the start, stop and other buttons make them slightly rounded, clear and easy to use (not hidden and large enough to be easy to press on). The find recipe screen create based on the image i gave you and give me 3 options i could choose from with the pros and cons of each. The error popups show me 3 different themes and shapes for them for me to choose from with the pros and cons of each. Make a light and dark version for the app and put the button clearly and at the top.
+
+## Specifications
+
+Keep the font, color, design and app look friendly and not too professional. Make the app easy to use and navigate. Make the app ethical by keeping good privacy, transparency and accessibility. Use only the Python standard library so it runs without installing anything, with at least three classes, reading and writing a recipe file, and input validation. Use MVC and avoid the God pattern. Keep the code simple and readable with comments so I can understand it.
+
+## Parameters
+
+You need to apply the assignment requirements for the application. Don't ever guess something. If there is a decision to be taken then you ask me. Don't write the unit tests or the testing script, I will do them myself by hand. Don't delete or restructure files without asking me. The app is done when the TA can run it without changing anything and everything in the storyboard works without crashing.
+
+## Examples
+
+Example of the flow: I open the app on the dial and preset screen, press find recipe, press select without picking a recipe and the error popup shows, press OK and I'm back on the find recipe screen, pick a recipe, go back and start the timer.
