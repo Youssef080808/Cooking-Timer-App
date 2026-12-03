@@ -272,6 +272,7 @@ class SpaceBackground(tk.Canvas):
         self._nebulas = list(nebulas)
         self._planet = planet
         self._constellation = constellation
+        self._flash = None   # colour covering the sky during the "time's up" flash
         self.bind("<Configure>", lambda event: self.redraw())
 
     @property
@@ -301,6 +302,7 @@ class SpaceBackground(tk.Canvas):
         self._draw_planet(width, height)
         # Keep the sky behind anything else drawn on this canvas.
         self.tag_lower("space")
+        self._draw_flash()
         self.draw_content(width, height)
 
     def draw_content(self, width, height):
@@ -309,6 +311,24 @@ class SpaceBackground(tk.Canvas):
         Does nothing here; screens replace it. Anything drawn should be
         tagged "content" so it is cleared before the next redraw.
         """
+
+    def set_flash(self, color):
+        """Cover the sky with `color` (used by the "time's up" flash).
+
+        Text, buttons and the dial stay on top. Pass None to remove it.
+        """
+        self._flash = color
+        self._draw_flash()
+
+    def _draw_flash(self):
+        self.delete("flash")
+        # The patches behind text (see Screen.create_label) follow the flash too.
+        self.itemconfigure("backing", fill=self._flash or self._theme.background)
+        if self._flash is None or not self.find_withtag("space"):
+            return
+        self.create_rectangle(0, 0, self.winfo_width(), self.winfo_height(),
+                              fill=self._flash, outline="", tags="flash")
+        self.tag_raise("flash", "space")   # just above the sky, below everything else
 
     # ----- The parts of the sky -----
 
@@ -431,12 +451,46 @@ class Screen(SpaceBackground):
         if handler is not None:
             handler(*args)
 
-    def add_button(self, text, action, **options):
-        """Make a RoundedButton on this screen that fires `action` when pressed."""
-        button = RoundedButton(self, text, lambda: self.fire(action),
+    def add_button(self, text, action, args=(), **options):
+        """Make a RoundedButton on this screen that fires `action` when pressed.
+
+        `args` are passed along to the controller, e.g. a preset button
+        fires ("preset", 300) so the controller knows which one it was.
+        """
+        button = RoundedButton(self, text, lambda: self.fire(action, *args),
                                self.theme, self.fonts, **options)
         self._buttons.append(button)
         return button
+
+    def create_label(self, x, y, tag=None, **options):
+        """Write text on the sky, hiding the stars right behind it.
+
+        Without this, a tiny star next to a full stop can make it look like
+        a colon. The patch behind the text is the plain background colour,
+        so it can't be seen. Call it from draw_content().
+        """
+        tags = ("content",) if tag is None else ("content", tag)
+        text_id = self.create_text(x, y, tags=tags, **options)
+        self._back_label(text_id)
+        return text_id
+
+    def update_label(self, tag, **options):
+        """Change a label made with create_label (its patch is resized to fit)."""
+        self.itemconfigure(tag, **options)
+        for text_id in self.find_withtag(tag):
+            self._back_label(text_id)
+
+    def _back_label(self, text_id):
+        backing = f"backing{text_id}"
+        self.delete(backing)
+        box = self.bbox(text_id)
+        if box is None or not self.itemcget(text_id, "text"):
+            return
+        x1, y1, x2, y2 = box
+        patch = self.create_rectangle(x1 - 4, y1, x2 + 4, y2, outline="",
+                                      fill=self._flash or self.theme.background,
+                                      tags=("content", "backing", backing))
+        self.tag_lower(patch, text_id)
 
     def place_widget(self, widget, x, y, anchor="center"):
         """Put a widget on the screen at (x, y). Call it from draw_content()."""
@@ -492,8 +546,8 @@ class TopBar(Screen):
         middle = height / 2
         # A little gold sun, like the middle of the dial, then the app name.
         self.create_oval(18, middle - 8, 34, middle + 8, fill=t.gold, outline="", tags="content")
-        self.create_text(44, middle, text="Cooking Timer", anchor="w",
-                         font=self.fonts.heading, fill=t.accent_text, tags="content")
+        self.create_label(44, middle, text="Cooking Timer", anchor="w",
+                          font=self.fonts.heading, fill=t.accent_text)
         # A faint gold line between the top bar and the screen.
         self.create_line(0, height - 1, width, height - 1,
                          fill=blend(t.background, t.gold_ring, 0.4), tags="content")

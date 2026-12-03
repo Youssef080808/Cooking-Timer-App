@@ -2,7 +2,10 @@
 
 import os
 import tkinter as tk
+from tkinter import messagebox
 
+from controller.timer_controller import TimerController
+from model.kitchen_timer import KitchenTimer
 from model.settings import Settings, SettingsFileError
 from view.theme import Fonts, other_theme, theme_by_name
 from view.widgets import TopBar
@@ -11,7 +14,7 @@ from view.find_recipe_screen import FindRecipeScreen
 from view.add_recipe_screen import AddRecipeScreen
 
 WINDOW_SIZE = (820, 700)   # starting size of the window, in pixels
-MIN_SIZE = (720, 620)      # the window can't be made smaller than this
+MIN_SIZE = (760, 700)      # the window can't be made smaller than this (fits the dial screen)
 
 
 class AppController:
@@ -20,8 +23,8 @@ class AppController:
       * switch between screens (following the storyboard),
       * switch between the light and dark themes and remember the choice.
 
-    The timer and the recipes get their own controllers (steps 4 and 5),
-    so this class doesn't grow into a "God" class that does everything.
+    The timer has its own TimerController, and the recipes get theirs in
+    step 5, so this class doesn't grow into a "God" class that does everything.
     """
 
     def __init__(self, data_folder):
@@ -57,12 +60,29 @@ class AppController:
                                      add_recipe=lambda: self.show_screen("add"))
         self.screens["add"].connect(cancel=lambda: self.show_screen("find"))
 
+        # The timer (model) and the controller that runs it.
+        self.timer_controller = TimerController(
+            KitchenTimer(), self.screens["dial"],
+            on_time_up=lambda: self.show_screen("dial"))
+
+        # Ask before closing if the timer is still counting down or ringing.
+        self.root.protocol("WM_DELETE_WINDOW", self.close)
+
         self.current_screen = None
         self.show_screen("dial")
 
     def run(self):
         """Show the window and wait for the user (until the window is closed)."""
         self.root.mainloop()
+
+    def close(self):
+        """Close the app (after asking, if the timer is still going)."""
+        if self.timer_controller.is_busy():
+            if not messagebox.askyesno("Close Cooking Timer?",
+                                       "The timer is still going. Close the app anyway?",
+                                       parent=self.root):
+                return
+        self.root.destroy()
 
     # ----- Switching screens -----
 

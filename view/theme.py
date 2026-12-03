@@ -36,6 +36,7 @@ class Theme:
     gold_ring: str       # the outer dial ring and button borders
     gold_soft: str       # the faint inner rings
     on_gold: str         # text written on gold
+    dial_hand: str       # the dial's hand and progress arc
 
     # Outer space (drawn by SpaceBackground; "" or () means "don't draw")
     star: str            # the brightest stars
@@ -65,6 +66,7 @@ DARK = Theme(
     gold_ring="#A9873A",
     gold_soft="#5E4E2A",
     on_gold="#1C1606",
+    dial_hand="#F2C14E",
     star="#E8ECF4",
     star_dim="#4E576B",
     nebula=(),
@@ -90,6 +92,7 @@ LIGHT = Theme(
     gold_ring="#A67A22",
     gold_soft="#E2CB96",
     on_gold="#231A05",
+    dial_hand="#A67A22",   # darker gold: plain gold is too faint on the cream dial
     star="#2C3654",
     star_dim="#B3B8C4",
     nebula=(),
