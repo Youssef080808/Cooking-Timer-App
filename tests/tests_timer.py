@@ -110,7 +110,7 @@ class TestTimerHelpers(unittest.TestCase):
         self.assertEqual(step_size(3601), 3600) # over 1 hour gives 1 hour
         self.assertEqual(step_size(900), 300) # 15 min gives 5 min
         self.assertEqual(step_size(899), 60) # under 15 min gives 1 min
-        self.assertEqual(step_size(60), 30) # 1 min gives 30 secs
+        self.assertEqual(step_size(60), 30) # 1 min givess 30 secs
         self.assertEqual(step_size(59), 10) # under 1 min gives 10 secs
 
     # test for turning the hours, minutes and seconds boxes into seconds (empty boxes count as 0)
