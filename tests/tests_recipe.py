@@ -1,7 +1,4 @@
-# unit tests for the Recipe class (checking each field, and turning it into a dict and back)
-# and the RecipeBook class (reading and writing the recipe file)
-# the RecipeBook tests use their own temporary folder so the real data/recipes.json is never touched
-# run from the top folder of the repo: python3 -m unittest discover -s tests -v
+# unit tests for the Recipe class and RecipeBook class
 
 import json
 import os
@@ -12,9 +9,11 @@ from model.recipe import Recipe, RecipeError
 from model.recipe_book import RecipeBook, RecipeFileError
 
 
-# creates a valid recipe, so each test only changes the part it's checking
+# helper function to create a recipe
 def make_recipe(name="Toast", author="Youssof", time_seconds=180, ingredients=None, steps=None):
-    # a list as a default value would be shared between calls, so None is used instead
+
+    # if ingredients or steps is None then add a default value
+    # the default list is not in the parameter since it would get shared between every call
     if ingredients is None:
         ingredients = ["2 slices of bread", "Butter"]
     if steps is None:
@@ -22,13 +21,13 @@ def make_recipe(name="Toast", author="Youssof", time_seconds=180, ingredients=No
     return Recipe(name, author, time_seconds, ingredients, steps)
 
 
-# tests for one recipe and its rules
+# tests for a single recipe 
 class TestRecipe(unittest.TestCase):
 
-    # a good recipe keeps its values, trims the spaces and drops the blank lines
+    # test for different inputs to make a recipe (trimming and empty ingredients/steps/strings) 
     def test_valid_recipe(self):
-        recipe = make_recipe(name=" Toast ", ingredients=["Bread", "", "Butter"],
-                             steps=["Toast the bread", "  "])
+
+        recipe = make_recipe(name=" Toast ", ingredients=["Bread", "", "Butter"], steps=["Toast the bread", "  "])
 
         self.assertEqual(recipe.name, "Toast")
         self.assertEqual(recipe.author, "Youssof")
@@ -36,55 +35,66 @@ class TestRecipe(unittest.TestCase):
         self.assertEqual(recipe.ingredients, ["Bread", "Butter"])
         self.assertEqual(recipe.steps, ["Toast the bread"])
 
-    # empty name, and the error says the name box is the wrong one
+    # test for an empty recipe name
     def test_empty_name(self):
-        # cm keeps the error that was raised so we can check its field after
-        with self.assertRaises(RecipeError) as cm:
-            make_recipe(name="")
-        self.assertEqual(cm.exception.field, "name")
 
-    # name can be up to 60 characters
+        with self.assertRaises(RecipeError) as err:
+            make_recipe(name="")
+        # check if right field gets the error (right box outlined, name)
+        self.assertEqual(err.exception.field, "name")
+
+    # test for length of recipe name (max 60)
     def test_name_length(self):
         recipe = make_recipe(name="a" * 60)
         self.assertEqual(len(recipe.name), 60)
 
-        with self.assertRaises(RecipeError):
+        # name with 61 chars should raise an error
+        with self.assertRaises(RecipeError) as err:
             make_recipe(name="a" * 61)
+        # check if right field gets the error (right box outlined, name)
+        self.assertEqual(err.exception.field, "name")
 
-    # time has to be from 1 second to 24 h
+    # test for time inputs (from 1 second up to 24 hours)
     def test_bad_time(self):
-        # True is there because Python treats it as 1, and the code rejects it on purpose
-        for bad_time in [0, 86401, True]:
-            with self.subTest(time_seconds=bad_time):
-                with self.assertRaises(RecipeError) as cm:
-                    make_recipe(time_seconds=bad_time)
-                self.assertEqual(cm.exception.field, "time")
 
-    # ingredients that are only blank lines count as no ingredients
+        # the 0 and 86401 should give an error, from 1 second up to 24 hours is allowed
+        for time in [0, 86401, True]: # 24 hours = 86,400 secs
+            with self.subTest(time_seconds=time):
+                with self.assertRaises(RecipeError) as err:
+                    make_recipe(time_seconds=time)
+
+                # check if right field gets the error (right box outlined, time)
+                self.assertEqual(err.exception.field, "time")
+
+    # test for empty/blank ingredients
     def test_blank_ingredients(self):
-        with self.assertRaises(RecipeError) as cm:
+        with self.assertRaises(RecipeError) as err:
             make_recipe(ingredients=["", " "])
-        self.assertEqual(cm.exception.field, "ingredients")
 
-    # to_dict then from_dict gives back the same recipe (this is how it's saved and loaded)
+        # check if right field gets the error (right box outlined, ingredients) 
+        self.assertEqual(err.exception.field, "ingredients")
+
+    # test for the saving and loading of a recipe (recipe is converted to a dict and back again)
     def test_round_trip(self):
         recipe = make_recipe()
         loaded = Recipe.from_dict(recipe.to_dict())
 
+        # check if each field is still the same after saving and loading
         self.assertEqual(loaded.name, recipe.name)
         self.assertEqual(loaded.author, recipe.author)
         self.assertEqual(loaded.time_seconds, recipe.time_seconds)
         self.assertEqual(loaded.ingredients, recipe.ingredients)
         self.assertEqual(loaded.steps, recipe.steps)
 
-    # a recipe from the file that is missing its steps
+    # test for missing steps in a recipe
     def test_from_dict_missing_steps(self):
         data = make_recipe().to_dict()
-        del data["steps"]
+        del data["steps"] # delete steps key
+        
         with self.assertRaises(RecipeError):
             Recipe.from_dict(data)
 
-    # search ignores capitals, and an empty search matches every recipe
+    # test for the search matching (ignores capital letters and every recipe available when search is empty)
     def test_search(self):
         recipe = make_recipe(name="Chocolate Chip Cookies")
 
@@ -97,48 +107,58 @@ class TestRecipe(unittest.TestCase):
 # tests for the recipe book and the recipe file
 class TestRecipeBook(unittest.TestCase):
 
-    # runs before every test: new temporary folder with the recipe file path inside it
+    # helper function that runs before every test that makes a new temp empty folder 
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
-        self.path = os.path.join(self.temp_dir.name, "recipes.json") # file doesn't exist yet
+        self.path = os.path.join(self.temp_dir.name, "recipes.json") # path to recipes.json in the temp folder (file doens't exist yet)
         self.book = RecipeBook(self.path)
 
-    # runs after every test: deletes the temporary folder and everything in it
+    #  helper function that runs after every test that deletes the temporary folder and everything in it
     def tearDown(self):
         self.temp_dir.cleanup()
 
-    # adding a recipe saves it to the file, and a new book reading the same file gets it back
-    # (covers both writing and reading the recipe file)
+    # test for writing and reading a recipe file 
+    # adding a recipe should save it to the file, and a new book reading the same file should get it back
     def test_add_saves_to_file(self):
         self.book.add(make_recipe("Toast"))
 
-        # new book, so the only way it knows the recipe is from the file
+        # a new book is created, so the only way to know the recipe is to read the file
         new_book = RecipeBook(self.path)
         new_book.load()
-        self.assertEqual(len(new_book), 1)
+        self.assertEqual(len(new_book), 1) 
         self.assertEqual(new_book.get(0).name, "Toast")
 
-    # two recipes can't have the same name, even with different capitals
+    # test for duplicate recipe names (capitals don't count as different names)
     def test_duplicate_name(self):
+
+        # adding two names with different capitalization should raise an error
         self.book.add(make_recipe("Toast"))
         with self.assertRaises(RecipeError):
             self.book.add(make_recipe("toast"))
         self.assertEqual(len(self.book), 1)
 
-    # missing file: load raises and the book is empty, then adding a recipe creates the file
+    # test for a missing recipes file
     def test_missing_file(self):
+
+        # load raises an error if file is missing
         with self.assertRaises(RecipeFileError):
             self.book.load()
         self.assertEqual(len(self.book), 0)
 
+        # adding a recipe should create the file
         self.book.add(make_recipe())
+
+        # check if the file exists after adding a recipe
         self.assertTrue(os.path.exists(self.path))
 
-    # damaged file: load raises, and the old file is kept as a .bak before anything new is saved
+    # test for a damaged recipes file
+    # the old file is kept as a .bak before anything new is saved
     def test_damaged_file_keeps_backup(self):
+
         with open(self.path, "w") as f:
             f.write("not json")
 
+        # loading the damaged file should raise an error
         with self.assertRaises(RecipeFileError):
             self.book.load()
 
@@ -150,21 +170,21 @@ class TestRecipeBook(unittest.TestCase):
         with open(backup) as f:
             self.assertEqual(f.read(), "not json")
 
-    # broken recipes and repeated names are skipped when loading
+    # test for broken recipes and repeated names (should be skipped when loading the file)
     def test_skipped_entries(self):
         good = make_recipe("Toast").to_dict()
-        broken = make_recipe("Pasta").to_dict()
-        del broken["steps"] # missing steps
+        bad = make_recipe("Pasta").to_dict()
+        del bad["steps"] # delete steps so the bad recipe is missing them
 
         # good is in the file twice, so the second one has the same name
         with open(self.path, "w") as f:
-            json.dump({"recipes": [good, broken, good]}, f)
+            json.dump({"recipes": [good, bad, good]}, f)
 
         skipped = self.book.load()
         self.assertEqual(skipped, 2)
         self.assertEqual(len(self.book), 1)
 
 
-# runs only this file's tests: python3 -m tests.tests_recipe (from the top folder)
+# runs only this file's tests  (python3 -m tests.tests_recipe)
 if __name__ == "__main__":
     unittest.main()
