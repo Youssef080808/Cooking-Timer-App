@@ -94,6 +94,12 @@ class TestCookingTimer(unittest.TestCase):
         with self.assertRaises(TimerError):
             self.timer.add_time(-90) # 60 - 90 = -30
 
+    # the + button can't take the time over 24 h
+    def test_add_time_above_max_raises(self):
+        self.timer.set_time(MAX_SECONDS - 10)
+        with self.assertRaises(TimerError):
+            self.timer.add_time(60)
+
     # the + button still works while the timer is running
     def test_add_time_while_running(self):
         self.timer.set_time(60)
@@ -111,6 +117,8 @@ class TestTimerHelpers(unittest.TestCase):
         self.assertEqual(step_size(3601), 3600) # over 1 h gives 1 h
         self.assertEqual(step_size(900), 300) # 15 min gives 5 min
         self.assertEqual(step_size(899), 60) # just under 15 min gives 1 min
+        self.assertEqual(step_size(300), 60) # 5 min gives 1 min
+        self.assertEqual(step_size(299), 30) # just under 5 min gives 30 s
         self.assertEqual(step_size(60), 30) # 1 min gives 30 s
         self.assertEqual(step_size(59), 10) # under 1 min gives 10 s
 
@@ -142,6 +150,6 @@ class TestTimerHelpers(unittest.TestCase):
         self.assertEqual(format_friendly(30), "30 s")
 
 
-# runs only this file's tests: python3 -m tests.test_cooking_timer (from the top folder)
+# runs only this file's tests: python3 -m tests.tests_timer (from the top folder)
 if __name__ == "__main__":
     unittest.main()

@@ -165,6 +165,6 @@ class TestRecipeBook(unittest.TestCase):
         self.assertEqual(len(self.book), 1)
 
 
-# runs only this file's tests: python3 -m tests.test_recipes (from the top folder)
+# runs only this file's tests: python3 -m tests.tests_recipe (from the top folder)
 if __name__ == "__main__":
     unittest.main()

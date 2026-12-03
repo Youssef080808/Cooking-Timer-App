@@ -50,6 +50,6 @@ class TestSettings(unittest.TestCase):
         self.assertEqual(self.settings.theme, "dark")
 
 
-# runs only this file's tests: python3 -m tests.test_settings (from the top folder)
+# runs only this file's tests: python3 -m tests.tests_settings (from the top folder)
 if __name__ == "__main__":
     unittest.main()
