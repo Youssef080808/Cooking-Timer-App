@@ -58,9 +58,7 @@ class AppController:
         # What the navigation buttons do (from the storyboard).
         self.top_bar.connect(toggle_theme=self.toggle_theme)
         self.screens["dial"].connect(find_recipe=lambda: self.show_screen("find"))
-        self.screens["find"].connect(go_back=lambda: self.show_screen("dial"),
-                                     add_recipe=lambda: self.show_screen("add"))
-        self.screens["add"].connect(cancel=lambda: self.show_screen("find"))
+        self.screens["find"].connect(go_back=lambda: self.show_screen("dial"))
 
         # The timer (model) and the controller that runs it.
         self.timer_controller = TimerController(
@@ -70,7 +68,8 @@ class AppController:
         # The recipe book (model) and the controller for the Find Recipe screen.
         self.recipe_controller = RecipeController(
             RecipeBook(os.path.join(data_folder, "recipes.json")),
-            self.screens["find"], self.timer_controller)
+            self.screens["find"], self.screens["add"], self.timer_controller,
+            show_screen=self.show_screen)
 
         # Ask before closing if the timer is still counting down or ringing.
         self.root.protocol("WM_DELETE_WINDOW", self.close)

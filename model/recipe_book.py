@@ -103,7 +103,7 @@ class RecipeBook:
         if not isinstance(recipe, Recipe):
             raise TypeError("add() needs a Recipe object")
         if self.has_name(recipe.name):
-            raise RecipeError(f'There is already a recipe called "{recipe.name}".')
+            raise RecipeError(f'There is already a recipe called "{recipe.name}".', "name")
         self._recipes.append(recipe)
         try:
             self.save()
