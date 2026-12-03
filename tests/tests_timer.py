@@ -2,7 +2,7 @@
 
 import unittest
 
-from model.cooking_timer import KitchenTimer, TimerState, TimerError, MAX_SECONDS
+from model.cooking_timer import CookingTimer, TimerState, TimerError, MAX_SECONDS
 from model.cooking_timer import step_size, time_from_parts, format_clock, format_friendly
 
 
