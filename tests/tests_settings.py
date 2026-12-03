@@ -1,6 +1,6 @@
 # unit tests for the Settings class (remembering the light/dark theme)
 # every test uses its own temporary folder so the real data/settings.json is never touched
-# run from the top folder of the repo: python3 -m unittest discover -v
+# run from the top folder of the repo: python3 -m unittest discover -s tests -v
 
 import os
 import tempfile

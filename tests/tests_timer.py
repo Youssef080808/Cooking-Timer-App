@@ -1,5 +1,5 @@
 # unit tests for the CookingTimer class and the time helper functions
-# run from the top folder of the repo: python3 -m unittest discover -v
+# run from the top folder of the repo: python3 -m unittest discover -s tests -v
 
 import unittest
 

@@ -172,3 +172,29 @@ Escape close it.
 Nothing else is saved, and nothing is sent anywhere.
 
 ## How to test
+
+The tests use Python's built-in `unittest`, so there is nothing to install.
+
+1. Open a terminal and go to the project folder (the one with `main.py`).
+2. Run all the tests:
+   - macOS / Linux: `python3 -m unittest discover -s tests -v`
+   - Windows: `py -m unittest discover -s tests -v`
+3. Each test's name is printed with `ok` next to it, and the last line says `OK`
+   if they all passed. If any fail, the last line says `FAILED` and lists them.
+
+To run just one file, name it, for example:
+
+```
+python3 -m unittest discover -s tests -p tests_timer.py -v
+```
+
+What is tested:
+
+- `tests/tests_timer.py`: the timer (setting a time, counting down, pausing, finishing,
+  the 24-hour limit) and the time helpers (the − / + step sizes, adding up h/min/s,
+  formatting).
+- `tests/tests_recipe.py`: checking a recipe is valid, and loading, searching and
+  saving the recipe file (including duplicate names, a missing or damaged file, and
+  skipped broken recipes).
+- `tests/tests_settings.py`: saving and loading the light/dark choice (dark is used if
+  the file is missing or damaged).

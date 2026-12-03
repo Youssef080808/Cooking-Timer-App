@@ -1,7 +1,7 @@
 # unit tests for the Recipe class (checking each field, and turning it into a dict and back)
 # and the RecipeBook class (reading and writing the recipe file)
 # the RecipeBook tests use their own temporary folder so the real data/recipes.json is never touched
-# run from the top folder of the repo: python3 -m unittest discover -v
+# run from the top folder of the repo: python3 -m unittest discover -s tests -v
 
 import json
 import os
