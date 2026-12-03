@@ -15,8 +15,9 @@ Layout (option B, built on the wireframe):
 
 import tkinter as tk
 import tkinter.font as tkfont
-from tkinter import messagebox, ttk
+from tkinter import ttk
 
+from view.error_popup import ErrorPopup
 from view.theme import blend
 from view.widgets import Screen, rounded_rect_points
 
@@ -148,12 +149,8 @@ class FindRecipeScreen(Screen):
         self.update_label("status", text=text, fill=self._status_color())
 
     def show_error(self, title, message):
-        """The error popup with an OK button.
-
-        For now this is the computer's standard message box; step 6
-        replaces it with the popup design chosen for the app.
-        """
-        messagebox.showerror(title, message, parent=self)
+        """Show the error popup and wait until the user presses OK."""
+        ErrorPopup(self, self.theme, self.fonts, title, message).show()
 
     def set_theme(self, theme):
         super().set_theme(theme)
