@@ -11,7 +11,7 @@ STATUS = {
     TimerState.IDLE: "Set a time with the dial, the boxes or a preset",
     TimerState.READY: "Ready. Press START",
     TimerState.RUNNING: "Counting down. Press STOP to pause",
-    TimerState.PAUSED: "Paused. Press START to continue",
+    TimerState.PAUSED: "Paused. START continues, CANCEL clears the timer",
 }
 TIME_UP_MESSAGE = "Time's up! Press STOP"
 
@@ -58,9 +58,15 @@ class TimerController:
         self.refresh()
 
     def stop(self):
+        """The STOP button. What it does depends on the timer:
+          * alarm going -> turn it off, back to 00:00:00
+          * paused      -> the button says CANCEL: clear the whole timer (00:00:00)
+          * running     -> pause (the button then turns into CANCEL)
+        """
         if self.effect.is_running():
-            # STOP turns the alarm off; the timer goes back to 00:00:00.
             self.effect.stop()
+            self.timer.set_time(0)
+        elif self.timer.state is TimerState.PAUSED:
             self.timer.set_time(0)
         else:
             self.timer.stop()   # pause
@@ -152,10 +158,12 @@ class TimerController:
         self.screen.mark_boxes(False)
 
         running = state is TimerState.RUNNING
+        paused = state is TimerState.PAUSED
         self.screen.set_controls(
             start_enabled=state in (TimerState.READY, TimerState.PAUSED),
-            stop_enabled=running or alarm,
+            stop_enabled=running or paused or alarm,
             editing_enabled=not running,
+            stop_label="CANCEL" if paused else "STOP",
         )
         # Grey out - or + if pressing it would go below 0 or over 24 hours.
         size = step_size(shown)
