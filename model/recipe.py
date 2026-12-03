@@ -17,8 +17,14 @@ class RecipeError(ValueError):
     """Raised when recipe data breaks a rule.
 
     The message is written for the user, so the controller can show it
-    in a popup as it is.
+    in a popup as it is. `field` says which part is wrong ("name",
+    "author", "time", "ingredients" or "steps"), so the Add Recipe form
+    can outline that box in red. It is None when no single part is wrong.
     """
+
+    def __init__(self, message, field=None):
+        super().__init__(message)
+        self.field = field
 
 
 class Recipe:
@@ -29,8 +35,8 @@ class Recipe:
     """
 
     def __init__(self, name, author, time_seconds, ingredients, steps):
-        self.name = _clean_line(name, "Name", MAX_NAME)
-        self.author = _clean_line(author, "Author", MAX_AUTHOR)
+        self.name = _clean_line(name, "Name", MAX_NAME, "name")
+        self.author = _clean_line(author, "Author", MAX_AUTHOR, "author")
         self.time_seconds = _check_time(time_seconds)
         self.ingredients = _clean_list(ingredients, "ingredient")
         self.steps = _clean_list(steps, "step")
@@ -74,17 +80,17 @@ class Recipe:
 
 # ----- Checking each field -----
 
-def _clean_line(value, label, max_length):
+def _clean_line(value, label, max_length, field):
     """Check a one-line text field (name or author) and trim extra spaces."""
     if not isinstance(value, str):
-        raise RecipeError(f"{label} must be text.")
+        raise RecipeError(f"{label} must be text.", field)
     text = value.strip()
     if not text:
-        raise RecipeError(f"{label} can't be empty.")
+        raise RecipeError(f"{label} can't be empty.", field)
     if "\n" in text or "\r" in text:
-        raise RecipeError(f"{label} must be on one line.")
+        raise RecipeError(f"{label} must be on one line.", field)
     if len(text) > max_length:
-        raise RecipeError(f"{label} can't be longer than {max_length} characters.")
+        raise RecipeError(f"{label} can't be longer than {max_length} characters.", field)
     return text
 
 
@@ -92,9 +98,9 @@ def _check_time(value):
     """Check the estimated time: a whole number of seconds that fits on the timer."""
     # In Python, True and False count as the numbers 1 and 0, so rule them out.
     if isinstance(value, bool) or not isinstance(value, int):
-        raise RecipeError("The estimated time must be a whole number of seconds.")
+        raise RecipeError("The estimated time must be a whole number of seconds.", "time")
     if not 1 <= value <= MAX_SECONDS:
-        raise RecipeError("The estimated time must be between 1 second and 24 hours.")
+        raise RecipeError("The estimated time must be between 1 second and 24 hours.", "time")
     return value
 
 
@@ -104,22 +110,23 @@ def _clean_list(items, word):
     Blank lines are dropped. There must be at least one item left, and
     each item must be one line of text.
     """
+    field = word + "s"          # "ingredients" or "steps"
     if not isinstance(items, (list, tuple)):
-        raise RecipeError(f"The {word}s must be a list.")
+        raise RecipeError(f"The {word}s must be a list.", field)
     cleaned = []
     for item in items:
         if not isinstance(item, str):
-            raise RecipeError(f"Each {word} must be text.")
+            raise RecipeError(f"Each {word} must be text.", field)
         text = item.strip()
         if not text:
             continue  # ignore blank lines
         if "\n" in text or "\r" in text:
-            raise RecipeError(f"Each {word} must be on one line.")
+            raise RecipeError(f"Each {word} must be on one line.", field)
         if len(text) > MAX_ITEM:
-            raise RecipeError(f"Each {word} can't be longer than {MAX_ITEM} characters.")
+            raise RecipeError(f"Each {word} can't be longer than {MAX_ITEM} characters.", field)
         cleaned.append(text)
     if not cleaned:
-        raise RecipeError(f"Add at least one {word}.")
+        raise RecipeError(f"Add at least one {word}.", field)
     if len(cleaned) > MAX_ITEMS:
-        raise RecipeError(f"A recipe can't have more than {MAX_ITEMS} {word}s.")
+        raise RecipeError(f"A recipe can't have more than {MAX_ITEMS} {word}s.", field)
     return cleaned

@@ -119,6 +119,15 @@ class FindRecipeScreen(Screen):
         selection = self.recipe_list.selection()
         return selection[0] if selection else None
 
+    def highlight(self, key):
+        """Highlight one recipe (and scroll to it); its preview is shown."""
+        self.recipe_list.selection_set(key)
+        self.recipe_list.focus(key)
+        self.recipe_list.see(key)
+
+    def clear_search(self):
+        self._search_text.set("")
+
     def clear_highlight(self):
         self.recipe_list.selection_set(())
         self.fire("highlight_changed", None)
