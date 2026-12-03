@@ -79,7 +79,7 @@ class TestCookingTimer(unittest.TestCase):
 
     # test for the time limits (from 0 up to 24 hours)
     def test_time_limits(self):
-        self.timer.set_time(MAX_SECONDS) # 24 hours = 86,400 secs
+        self.timer.set_time(MAX_SECONDS) # (24 h = 86,400 s)
         self.assertEqual(self.timer.remaining(), MAX_SECONDS)
 
         with self.assertRaises(TimerError):
@@ -92,6 +92,12 @@ class TestCookingTimer(unittest.TestCase):
         self.timer.set_time(60)
         with self.assertRaises(TimerError):
             self.timer.add_time(-90) # 60 - 90 = -30
+
+    # test for the + button going over 24 hours
+    def test_add_time_over_max(self):
+        self.timer.set_time(MAX_SECONDS - 10)
+        with self.assertRaises(TimerError):
+            self.timer.add_time(60) # 10 secs under 24 hours + 60 = 50 secs over
 
     # test for the + button while the timer is running
     def test_add_time_while_running(self):
@@ -106,18 +112,23 @@ class TestTimerHelpers(unittest.TestCase):
 
     # test for how much the - and + buttons change the time (checked at the edge of each range)
     def test_step_size(self):
-        self.assertEqual(step_size(3600), 1800) # exactly 1 hour gives 30 min
-        self.assertEqual(step_size(3601), 3600) # over 1 hour gives 1 hour
-        self.assertEqual(step_size(900), 300) # 15 min gives 5 min
-        self.assertEqual(step_size(899), 60) # under 15 min gives 1 min
-        self.assertEqual(step_size(60), 30) # 1 min givess 30 secs
-        self.assertEqual(step_size(59), 10) # under 1 min gives 10 secs
+        self.assertEqual(step_size(3600), 1800) # exactly 1h should have 30 min, (1h=3600)
+        self.assertEqual(step_size(3650), 3600) # over 1h should have 1h, ()
+        self.assertEqual(step_size(900), 300) # 15 min should have 5 min, (15m=900, 5m=300)
+        self.assertEqual(step_size(850), 60) # under 15 min should have 1 min
+        self.assertEqual(step_size(300), 60) # 5 min should have 1 min
+        self.assertEqual(step_size(250), 30) # under 5 min should have 30 secs
+        self.assertEqual(step_size(60), 30) # 1 min should have 30 secs
+        self.assertEqual(step_size(50), 10) # under 1 min should have 10 secs
 
     # test for turning the hours, minutes and seconds boxes into seconds (empty boxes count as 0)
     def test_time_from_parts(self):
-        self.assertEqual(time_from_parts("1", "30", "0"), 5400) # 1 hour 30 min
+        self.assertEqual(time_from_parts("1", "23", "0"), 4980) # 1 hour 23 min = 4980
         self.assertEqual(time_from_parts("", "", ""), 0)
-        self.assertEqual(time_from_parts("24", "0", "0"), 86400) # exactly 24 hours is allowed
+
+        # check edge points
+        self.assertEqual(time_from_parts("24", "0", "0"), 86400) # 24 hours is the maximum allowed
+        self.assertEqual(time_from_parts("0", "0", "1"), 1) # 1 second is the least allowed
 
     # test for wrong values in the boxes
     def test_time_from_parts_bad_input(self):
