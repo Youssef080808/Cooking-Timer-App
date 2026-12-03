@@ -108,13 +108,13 @@ class TestRecipe(unittest.TestCase):
 # tests for the recipe book and the recipe file
 class TestRecipeBook(unittest.TestCase):
 
-    # helper function that runs before every test that makes a new temp empty folder 
+    # function that runs before every test that makes a new temp empty folder 
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.path = os.path.join(self.temp_dir.name, "recipes.json") # path to recipes.json in the temp folder (file doesn't exist yet)
         self.book = RecipeBook(self.path)
 
-    #  helper function that runs after every test that deletes the temporary folder and everything in it
+    # function that runs after every test that deletes the temporary folder and everything in it
     def tearDown(self):
         self.temp_dir.cleanup()
 
