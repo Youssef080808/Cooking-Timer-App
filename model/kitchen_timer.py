@@ -103,6 +103,36 @@ class KitchenTimer:
         self._end_time = None
         self._state = TimerState.PAUSED
 
+    def add_time(self, seconds):
+        """Add time, or take it away with a negative number (the - and + buttons).
+
+        Unlike set_time(), this also works while the timer is running.
+        Raises TimerError if the time shown would go below 0 or above
+        24 hours.
+        """
+        if isinstance(seconds, bool) or not isinstance(seconds, int):
+            raise TimerError("The change must be a whole number of seconds.")
+        shown = math.ceil(self.remaining())   # the whole seconds on the readout
+        new_time = shown + seconds
+        if new_time < 0:
+            raise TimerError("The time can't go below 0.")
+        if new_time > MAX_SECONDS:
+            raise TimerError("The time can't be more than 24 hours.")
+
+        if self._state is TimerState.RUNNING:
+            self._end_time += seconds
+            # Keep the total at least as big as the time left, so the
+            # progress arc never shows more than a full circle.
+            self._total = max(self._total + seconds, new_time)
+        elif self._state is TimerState.PAUSED:
+            self._remaining = max(0.0, self._remaining + seconds)
+            self._total = max(self._total + seconds, new_time)
+            if self._remaining <= 0:
+                self.set_time(0)
+        else:
+            # Not started (or finished): this is just setting a new time.
+            self.set_time(new_time)
+
     def tick(self):
         """Check whether the time has just run out.
 
@@ -136,6 +166,30 @@ def check_seconds(seconds, allow_zero=False):
     if seconds > MAX_SECONDS:
         raise TimerError("The time can't be more than 24 hours.")
     return seconds
+
+
+def step_size(seconds):
+    """How much one press of the - or + button changes the time.
+
+    The step grows with the time, so each press is a sensible amount:
+        1 h or more          -> 1 h   (but exactly 1 h -> 30 min, so - doesn't jump to 0)
+        15 min up to 1 h     -> 5 min
+        5 min up to 15 min   -> 1 min
+        1 min up to 5 min    -> 30 s
+        under 1 min          -> 10 s
+    """
+    seconds = math.ceil(seconds)
+    if seconds == 3600:
+        return 30 * 60
+    if seconds >= 3600:
+        return 3600
+    if seconds >= 15 * 60:
+        return 5 * 60
+    if seconds >= 5 * 60:
+        return 60
+    if seconds >= 60:
+        return 30
+    return 10
 
 
 def time_from_parts(hours, minutes, seconds):

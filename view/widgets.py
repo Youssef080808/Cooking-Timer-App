@@ -272,6 +272,7 @@ class SpaceBackground(tk.Canvas):
         self._nebulas = list(nebulas)
         self._planet = planet
         self._constellation = constellation
+        self._flash = None   # colour covering the sky during the "time's up" flash
         self.bind("<Configure>", lambda event: self.redraw())
 
     @property
@@ -301,6 +302,7 @@ class SpaceBackground(tk.Canvas):
         self._draw_planet(width, height)
         # Keep the sky behind anything else drawn on this canvas.
         self.tag_lower("space")
+        self._draw_flash()
         self.draw_content(width, height)
 
     def draw_content(self, width, height):
@@ -309,6 +311,22 @@ class SpaceBackground(tk.Canvas):
         Does nothing here; screens replace it. Anything drawn should be
         tagged "content" so it is cleared before the next redraw.
         """
+
+    def set_flash(self, color):
+        """Cover the sky with `color` (used by the "time's up" flash).
+
+        Text, buttons and the dial stay on top. Pass None to remove it.
+        """
+        self._flash = color
+        self._draw_flash()
+
+    def _draw_flash(self):
+        self.delete("flash")
+        if self._flash is None or not self.find_withtag("space"):
+            return
+        self.create_rectangle(0, 0, self.winfo_width(), self.winfo_height(),
+                              fill=self._flash, outline="", tags="flash")
+        self.tag_raise("flash", "space")   # just above the sky, below everything else
 
     # ----- The parts of the sky -----
 
@@ -431,9 +449,13 @@ class Screen(SpaceBackground):
         if handler is not None:
             handler(*args)
 
-    def add_button(self, text, action, **options):
-        """Make a RoundedButton on this screen that fires `action` when pressed."""
-        button = RoundedButton(self, text, lambda: self.fire(action),
+    def add_button(self, text, action, args=(), **options):
+        """Make a RoundedButton on this screen that fires `action` when pressed.
+
+        `args` are passed along to the controller, e.g. a preset button
+        fires ("preset", 300) so the controller knows which one it was.
+        """
+        button = RoundedButton(self, text, lambda: self.fire(action, *args),
                                self.theme, self.fonts, **options)
         self._buttons.append(button)
         return button
