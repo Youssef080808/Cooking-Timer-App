@@ -15,3 +15,5 @@ __pycache__/
 # Editor folders (VS Code, PyCharm)
 .vscode/
 .idea/
+
+discussion.txt
