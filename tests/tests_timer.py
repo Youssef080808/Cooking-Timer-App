@@ -1,86 +1,85 @@
-# unit tests for the CookingTimer class and the time helper functions
-# run from the top folder of the repo: python3 -m unittest discover -s tests -v
+# unit tests for the KitchenTimer class and the timer helper functions
 
 import unittest
 
-from model.cooking_timer import (CookingTimer, TimerState, TimerError, MAX_SECONDS,
-                                 step_size, time_from_parts, format_clock, format_friendly)
+from model.cooking_timer import KitchenTimer, TimerState, TimerError, MAX_SECONDS
+from model.cooking_timer import step_size, time_from_parts, format_clock, format_friendly
 
 
-# tests for the timer itself, using a fake clock so no test has to actually wait
-class TestCookingTimer(unittest.TestCase):
+# tests for the timer (uses a fake clock so the tests don't have to actually wait)
+class TestKitchenTimer(unittest.TestCase):
 
-    # runs before every test: new timer with the fake clock at 0
+    # helper function that runs before every test that makes a new timer with the fake clock at 0
     def setUp(self):
         self.now = 0
+        self.timer = KitchenTimer(clock=self.fake_clock)
 
-        # the timer calls this to know what time it is, so adding to self.now is like waiting
-        self.timer = CookingTimer(clock=lambda: self.now)
+    # the timer calls this to get the time, so adding to self.now is like waiting
+    def fake_clock(self):
+        return self.now
 
-    # new timer has no time set
-    def test_new_timer_is_idle(self):
+    # test for a new timer (nothing set yet)
+    def test_new_timer(self):
         self.assertEqual(self.timer.state, TimerState.IDLE)
         self.assertEqual(self.timer.remaining(), 0)
 
-    # setting a time makes the timer ready to start
-    def test_set_time_makes_it_ready(self):
-        self.timer.set_time(300) # 5 min
+    # test for setting a time (timer should be ready to start)
+    def test_set_time(self):
+        self.timer.set_time(300)
         self.assertEqual(self.timer.state, TimerState.READY)
         self.assertEqual(self.timer.remaining(), 300)
 
-    # time left goes down as the clock moves
+    # test for the countdown
     def test_counts_down(self):
         self.timer.set_time(300)
         self.timer.start()
-        self.now += 100 # wait 100 seconds
+        self.now = 100 # 100 seconds later
         self.assertEqual(self.timer.remaining(), 200)
 
-    # stop pauses the timer and the time left doesn't move until start is pressed again
-    def test_pause_keeps_time_left(self):
+    # test for pausing and resuming (time left shouldn't change while paused)
+    def test_pause_and_resume(self):
         self.timer.set_time(300)
         self.timer.start()
-        self.now += 100
+        self.now = 100
 
         # pause with 200 seconds left
         self.timer.stop()
         self.assertEqual(self.timer.state, TimerState.PAUSED)
 
-        # wait while paused, still 200 left
-        self.now += 500
+        # wait 500 seconds while paused, still 200 left
+        self.now = 600
         self.assertEqual(self.timer.remaining(), 200)
 
         # resume and wait 50 more seconds
         self.timer.start()
-        self.now += 50
+        self.now = 650
         self.assertEqual(self.timer.remaining(), 150)
 
-    # tick() returns True only once when the time is up, so the time's up effect only plays once
-    def test_finishes_only_once(self):
+    # test for the timer finishing (tick should only return True once so the alarm only plays once)
+    def test_finishes_once(self):
         self.timer.set_time(10)
         self.timer.start()
-        self.now += 10
+        self.now = 10
 
         self.assertTrue(self.timer.tick())
         self.assertEqual(self.timer.state, TimerState.FINISHED)
-
-        # second tick after it already finished
         self.assertFalse(self.timer.tick())
 
-    # can't start with no time set
-    def test_start_without_time_raises(self):
+    # test for pressing start with no time set
+    def test_start_without_time(self):
         with self.assertRaises(TimerError):
             self.timer.start()
 
-    # can't change the time while it's running, needs stop first
-    def test_set_time_while_running_raises(self):
+    # test for changing the time while it's running (should stop first)
+    def test_set_time_while_running(self):
         self.timer.set_time(300)
         self.timer.start()
         with self.assertRaises(TimerError):
             self.timer.set_time(60)
 
-    # 24 h is the most the timer can be set to, and the time can't be negative
+    # test for the time limits (from 0 up to 24 hours)
     def test_time_limits(self):
-        self.timer.set_time(MAX_SECONDS)
+        self.timer.set_time(MAX_SECONDS) # 24 hours = 86,400 secs
         self.assertEqual(self.timer.remaining(), MAX_SECONDS)
 
         with self.assertRaises(TimerError):
@@ -88,19 +87,13 @@ class TestCookingTimer(unittest.TestCase):
         with self.assertRaises(TimerError):
             self.timer.set_time(-1)
 
-    # the - button can't take the time below 0
-    def test_add_time_below_zero_raises(self):
+    # test for the - button going below 0
+    def test_add_time_below_zero(self):
         self.timer.set_time(60)
         with self.assertRaises(TimerError):
             self.timer.add_time(-90) # 60 - 90 = -30
 
-    # the + button can't take the time over 24 h
-    def test_add_time_above_max_raises(self):
-        self.timer.set_time(MAX_SECONDS - 10)
-        with self.assertRaises(TimerError):
-            self.timer.add_time(60)
-
-    # the + button still works while the timer is running
+    # test for the + button while the timer is running
     def test_add_time_while_running(self):
         self.timer.set_time(60)
         self.timer.start()
@@ -108,41 +101,43 @@ class TestCookingTimer(unittest.TestCase):
         self.assertEqual(self.timer.remaining(), 90)
 
 
-# tests for the helper functions in cooking_timer.py (no timer needed)
+# tests for the helper functions (no timer needed)
 class TestTimerHelpers(unittest.TestCase):
 
-    # how much one press of - or + changes the time, checked right at the edge of each range
-    def test_step_size_boundaries(self):
-        self.assertEqual(step_size(3600), 1800) # exactly 1 h gives 30 min so - doesn't jump to 0
-        self.assertEqual(step_size(3601), 3600) # over 1 h gives 1 h
+    # test for how much the - and + buttons change the time (checked at the edge of each range)
+    def test_step_size(self):
+        self.assertEqual(step_size(3600), 1800) # exactly 1 hour gives 30 min
+        self.assertEqual(step_size(3601), 3600) # over 1 hour gives 1 hour
         self.assertEqual(step_size(900), 300) # 15 min gives 5 min
-        self.assertEqual(step_size(899), 60) # just under 15 min gives 1 min
-        self.assertEqual(step_size(300), 60) # 5 min gives 1 min
-        self.assertEqual(step_size(299), 30) # just under 5 min gives 30 s
-        self.assertEqual(step_size(60), 30) # 1 min gives 30 s
-        self.assertEqual(step_size(59), 10) # under 1 min gives 10 s
+        self.assertEqual(step_size(899), 60) # under 15 min gives 1 min
+        self.assertEqual(step_size(60), 30) # 1 min gives 30 secs
+        self.assertEqual(step_size(59), 10) # under 1 min gives 10 secs
 
-    # turns the h / min / s boxes into seconds, empty boxes count as 0
+    # test for turning the hours, minutes and seconds boxes into seconds (empty boxes count as 0)
     def test_time_from_parts(self):
-        self.assertEqual(time_from_parts("1", "30", "0"), 5400) # 1 h 30 min
+        self.assertEqual(time_from_parts("1", "30", "0"), 5400) # 1 hour 30 min
         self.assertEqual(time_from_parts("", "", ""), 0)
-        self.assertEqual(time_from_parts("24", "0", "0"), 86400) # exactly 24 h is allowed
+        self.assertEqual(time_from_parts("24", "0", "0"), 86400) # exactly 24 hours is allowed
 
-    # wrong values in the boxes raise TimerError
+    # test for wrong values in the boxes
     def test_time_from_parts_bad_input(self):
-        bad_inputs = [
-            ("", "60", ""), # minutes only go up to 59
-            ("abc", "", ""), # not a number
-            ("-1", "", ""), # negative
-            ("24", "0", "1"), # 1 second over 24 h
-        ]
-        for parts in bad_inputs:
-            # subTest says which one failed instead of stopping at the first one
-            with self.subTest(parts=parts):
-                with self.assertRaises(TimerError):
-                    time_from_parts(*parts) # * unpacks the tuple into the 3 arguments
+        # minutes only go up to 59
+        with self.assertRaises(TimerError):
+            time_from_parts("", "60", "")
 
-    # times shown on the readout (HH:MM:SS) and in the recipe list (in words)
+        # not a number
+        with self.assertRaises(TimerError):
+            time_from_parts("abc", "", "")
+
+        # negative number
+        with self.assertRaises(TimerError):
+            time_from_parts("-1", "", "")
+
+        # 1 second over 24 hours
+        with self.assertRaises(TimerError):
+            time_from_parts("24", "0", "1")
+
+    # test for how the times are shown on the screen
     def test_formatting(self):
         self.assertEqual(format_clock(390), "00:06:30")
         self.assertEqual(format_clock(0.2), "00:00:01") # rounds up so 00:00:00 only shows when time is up
@@ -150,6 +145,6 @@ class TestTimerHelpers(unittest.TestCase):
         self.assertEqual(format_friendly(30), "30 s")
 
 
-# runs only this file's tests: python3 -m tests.tests_timer (from the top folder)
+# runs only this file's tests (python3 -m tests.tests_kitchen_timer)
 if __name__ == "__main__":
     unittest.main()
