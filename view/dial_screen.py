@@ -24,7 +24,7 @@ class DialScreen(Screen):
     """The Dial & Preset screen.
 
     Actions it reports (a controller connects them with screen.connect(...)):
-      start                   - START was pressed
+      start                   - START was pressed (it says RESUME while paused)
       stop                    - STOP was pressed (it says CANCEL while paused)
       preset(seconds)         - a preset button was pressed
       step(direction)         - the - (direction -1) or + (direction +1) button
@@ -92,11 +92,13 @@ class DialScreen(Screen):
         self.minus_button.set_enabled(minus_enabled)
         self.plus_button.set_enabled(plus_enabled)
 
-    def set_controls(self, start_enabled, stop_enabled, editing_enabled, stop_label="STOP"):
+    def set_controls(self, start_enabled, stop_enabled, editing_enabled,
+                     stop_label="STOP", start_label="START"):
         """Turn buttons on or off. Editing = the dial, the boxes and the presets.
 
-        stop_label is "STOP", or "CANCEL" while the timer is paused.
+        While the timer is paused, stop_label is "CANCEL" and start_label is "RESUME".
         """
+        self.start_button.set_text(start_label)
         self.start_button.set_enabled(start_enabled)
         self.stop_button.set_text(stop_label)
         self.stop_button.set_enabled(stop_enabled)

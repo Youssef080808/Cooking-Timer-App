@@ -2,7 +2,7 @@
   "recipes": [
     {
       "name": "Soft-Boiled Eggs",
-      "author": "Sample Recipe",
+      "author": "Claude (AI)",
       "time_seconds": 390,
       "ingredients": [
         "2 large eggs, straight from the fridge",
@@ -18,7 +18,7 @@
     },
     {
       "name": "French Press Coffee",
-      "author": "Sample Recipe",
+      "author": "Claude (AI)",
       "time_seconds": 240,
       "ingredients": [
         "30 g coarsely ground coffee",
@@ -33,7 +33,7 @@
     },
     {
       "name": "Spaghetti Al Dente",
-      "author": "Sample Recipe",
+      "author": "Claude (AI)",
       "time_seconds": 540,
       "ingredients": [
         "200 g spaghetti",
@@ -51,7 +51,7 @@
     },
     {
       "name": "Chocolate Chip Cookies",
-      "author": "Sample Recipe",
+      "author": "Claude (AI)",
       "time_seconds": 660,
       "ingredients": [
         "1/2 cup butter, softened",
@@ -75,7 +75,7 @@
     },
     {
       "name": "Fluffy White Rice",
-      "author": "Sample Recipe",
+      "author": "Claude (AI)",
       "time_seconds": 1080,
       "ingredients": [
         "1 cup long-grain white rice",
@@ -93,7 +93,7 @@
     },
     {
       "name": "Roasted Vegetables",
-      "author": "Sample Recipe",
+      "author": "Claude (AI)",
       "time_seconds": 1800,
       "ingredients": [
         "2 carrots",
@@ -114,7 +114,7 @@
     },
     {
       "name": "Banana Bread",
-      "author": "Sample Recipe",
+      "author": "Claude (AI)",
       "time_seconds": 3600,
       "ingredients": [
         "3 ripe bananas",
@@ -137,7 +137,7 @@
     },
     {
       "name": "Slow-Cooker Chili",
-      "author": "Sample Recipe",
+      "author": "Claude (AI)",
       "time_seconds": 21600,
       "ingredients": [
         "500 g ground beef",
@@ -158,7 +158,7 @@
     },
     {
       "name": "Overnight Oats",
-      "author": "Sample Recipe",
+      "author": "Claude (AI)",
       "time_seconds": 28800,
       "ingredients": [
         "1/2 cup rolled oats",

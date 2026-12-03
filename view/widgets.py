@@ -492,9 +492,15 @@ class Screen(SpaceBackground):
                                       tags=("content", "backing", backing))
         self.tag_lower(patch, text_id)
 
-    def place_widget(self, widget, x, y, anchor="center"):
-        """Put a widget on the screen at (x, y). Call it from draw_content()."""
-        self.create_window(x, y, window=widget, anchor=anchor, tags="content")
+    def place_widget(self, widget, x, y, anchor="center", width=None, height=None):
+        """Put a widget on the screen at (x, y), optionally stretched to a size.
+        Call it from draw_content()."""
+        size = {}
+        if width is not None:
+            size["width"] = width
+        if height is not None:
+            size["height"] = height
+        self.create_window(x, y, window=widget, anchor=anchor, tags="content", **size)
 
     def set_theme(self, theme):
         """Redraw the screen and recolour its buttons."""
