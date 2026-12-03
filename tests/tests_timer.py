@@ -1,4 +1,4 @@
-# unit tests for the KitchenTimer class and the timer helper functions
+# unit tests for the CookingTimer class and the timer helper functions
 
 import unittest
 
@@ -7,12 +7,12 @@ from model.cooking_timer import step_size, time_from_parts, format_clock, format
 
 
 # tests for the timer (uses a fake clock so the tests don't have to actually wait)
-class TestKitchenTimer(unittest.TestCase):
+class TestCookingTimer(unittest.TestCase):
 
     # helper function that runs before every test that makes a new timer with the fake clock at 0
     def setUp(self):
         self.now = 0
-        self.timer = KitchenTimer(clock=self.fake_clock)
+        self.timer = CookingTimer(clock=self.fake_clock)
 
     # the timer calls this to get the time, so adding to self.now is like waiting
     def fake_clock(self):
@@ -145,6 +145,6 @@ class TestTimerHelpers(unittest.TestCase):
         self.assertEqual(format_friendly(30), "30 s")
 
 
-# runs only this file's tests (python3 -m tests.tests_kitchen_timer)
+# runs only this file's tests (python3 -m tests.tests_timer)
 if __name__ == "__main__":
     unittest.main()
