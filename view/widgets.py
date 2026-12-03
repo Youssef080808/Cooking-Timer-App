@@ -97,6 +97,9 @@ class RoundedButton(tk.Canvas):
             self.bind(key, self._on_key)
         # Redraw whenever the button changes size
         self.bind("<Configure>", lambda event: self._redraw())
+        # Stop the "pressed" flash timer if the button is closed while it is waiting.
+        self._flash_job = None
+        self.bind("<Destroy>", self._on_destroy)
 
         self._redraw()
 
@@ -221,17 +224,25 @@ class RoundedButton(tk.Canvas):
 
     def _on_key(self, event):
         if not self._enabled:
-            return
+            return "break"
         # Show a short "pressed" flash so keyboard users see it worked.
         self._pressed = True
         self._redraw()
-        self.after(120, self._end_key_flash)
+        self._flash_job = self.after(120, self._end_key_flash)
         self.invoke()
+        # "break" stops the key here. Without it, the window would also get
+        # the key, even if pressing the button has just closed that window.
+        return "break"
 
     def _end_key_flash(self):
+        self._flash_job = None
         self._pressed = False
-        if self.winfo_exists():
-            self._redraw()
+        self._redraw()
+
+    def _on_destroy(self, event):
+        if event.widget is self and self._flash_job is not None:
+            self.after_cancel(self._flash_job)
+            self._flash_job = None
 
 
 class SpaceBackground(tk.Canvas):
