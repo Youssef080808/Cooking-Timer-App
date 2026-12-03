@@ -1,0 +1,17 @@
+# Personal light/dark choice, created when the app runs
+data/settings.json
+
+# Backup the app makes if it ever finds a broken recipe file
+# (data/recipes.json itself IS kept in git: it holds the sample recipes)
+data/recipes.json.bak
+
+# Python cache
+__pycache__/
+*.pyc
+
+# macOS folder settings
+.DS_Store
+
+# Editor folders (VS Code, PyCharm)
+.vscode/
+.idea/
