@@ -4,8 +4,10 @@ import os
 import tkinter as tk
 from tkinter import messagebox
 
+from controller.recipe_controller import RecipeController
 from controller.timer_controller import TimerController
 from model.kitchen_timer import KitchenTimer
+from model.recipe_book import RecipeBook
 from model.settings import Settings, SettingsFileError
 from view.theme import Fonts, other_theme, theme_by_name
 from view.widgets import TopBar
@@ -23,8 +25,8 @@ class AppController:
       * switch between screens (following the storyboard),
       * switch between the light and dark themes and remember the choice.
 
-    The timer has its own TimerController, and the recipes get theirs in
-    step 5, so this class doesn't grow into a "God" class that does everything.
+    The timer has its own TimerController and the recipes have their own
+    RecipeController, so this class doesn't grow into a "God" class.
     """
 
     def __init__(self, data_folder):
@@ -64,6 +66,11 @@ class AppController:
         self.timer_controller = TimerController(
             KitchenTimer(), self.screens["dial"],
             on_time_up=lambda: self.show_screen("dial"))
+
+        # The recipe book (model) and the controller for the Find Recipe screen.
+        self.recipe_controller = RecipeController(
+            RecipeBook(os.path.join(data_folder, "recipes.json")),
+            self.screens["find"], self.timer_controller)
 
         # Ask before closing if the timer is still counting down or ringing.
         self.root.protocol("WM_DELETE_WINDOW", self.close)

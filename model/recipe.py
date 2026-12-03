@@ -59,6 +59,11 @@ class Recipe:
         return cls(data["name"], data["author"], data["time_seconds"],
                    data["ingredients"], data["steps"])
 
+    def matches(self, search_text):
+        """True if the name contains `search_text` (ignoring capitals and
+        spaces around it). Empty search text matches every recipe."""
+        return search_text.strip().casefold() in self.name.casefold()
+
     def __str__(self):
         return self.name
 

@@ -11,7 +11,7 @@ STATUS = {
     TimerState.IDLE: "Set a time with the dial, the boxes or a preset",
     TimerState.READY: "Ready. Press START",
     TimerState.RUNNING: "Counting down. Press STOP to pause",
-    TimerState.PAUSED: "Paused. START continues, CANCEL clears the timer",
+    TimerState.PAUSED: "Paused. RESUME continues, CANCEL clears the timer",
 }
 TIME_UP_MESSAGE = "Time's up! Press STOP"
 
@@ -41,6 +41,10 @@ class TimerController:
                        step=self.step, dial_changed=self.set_time,
                        boxes_changed=self.set_from_boxes, boxes_done=self.refresh)
         self.refresh()
+
+    def is_counting_down(self):
+        """True while the timer is running (its time can't be replaced then)."""
+        return self.timer.state is TimerState.RUNNING
 
     def is_busy(self):
         """True while counting down or while the alarm is going (used before closing)."""
@@ -164,6 +168,7 @@ class TimerController:
             stop_enabled=running or paused or alarm,
             editing_enabled=not running,
             stop_label="CANCEL" if paused else "STOP",
+            start_label="RESUME" if paused else "START",
         )
         # Grey out - or + if pressing it would go below 0 or over 24 hours.
         size = step_size(shown)
