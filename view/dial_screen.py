@@ -73,7 +73,7 @@ class DialScreen(Screen):
         self.dial.show(seconds, fraction_left)
         hours, rest = divmod(seconds, 3600)
         minutes, secs = divmod(rest, 60)
-        self.itemconfigure("readout", text=self._readout_text())
+        self.update_label("readout", text=self._readout_text())
         if update_boxes:
             for var, value in zip(self._box_values, (hours, minutes, secs)):
                 var.set(str(value))
@@ -82,8 +82,8 @@ class DialScreen(Screen):
         """Show a line of text under the time: "normal", "error" or "alert" (time's up)."""
         self._status_text = text
         self._status_kind = kind
-        self.itemconfigure("status", text=text, font=self._status_font(),
-                           fill=self._status_color())
+        self.update_label("status", text=text, font=self._status_font(),
+                          fill=self._status_color())
 
     def set_step_buttons(self, step_label, minus_enabled, plus_enabled):
         """Set the - and + labels (e.g. "5 min") and turn them on or off."""
@@ -140,26 +140,26 @@ class DialScreen(Screen):
 
         # The time in big digits, with - and + on each side.
         readout_y = 340
-        self.create_text(mid, readout_y, text=self._readout_text(), font=self.fonts.clock,
-                         fill=t.text, tags=("content", "readout"))
+        self.create_label(mid, readout_y, tag="readout", text=self._readout_text(),
+                          font=self.fonts.clock, fill=t.text)
         self.place_widget(self.minus_button, mid - 132, readout_y, anchor="e")
         self.place_widget(self.plus_button, mid + 132, readout_y, anchor="w")
 
         # The status line, in words (so it doesn't rely on colour alone).
-        self.create_text(mid, readout_y + 40, text=self._status_text, font=self._status_font(),
-                         fill=self._status_color(), tags=("content", "status"))
+        self.create_label(mid, readout_y + 40, tag="status", text=self._status_text,
+                          font=self._status_font(), fill=self._status_color())
 
         # The hours / minutes / seconds boxes and their labels.
         boxes_y = readout_y + 80
         x = mid - 176
         for box, label in zip(self.boxes, ("h", "min", "s")):
             self.place_widget(box, x, boxes_y, anchor="w")
-            self.create_text(x + 76, boxes_y, text=label, anchor="w", font=self.fonts.body,
-                             fill=t.text, tags="content")
+            self.create_label(x + 76, boxes_y, text=label, anchor="w", font=self.fonts.body,
+                              fill=t.text)
             x += 126
-        self.create_text(mid, boxes_y + 36, font=self.fonts.small, fill=t.text_muted, tags="content",
-                         text="Drag the gold hand or the little planet, type in the boxes, "
-                              "or use the arrow keys on the dial")
+        self.create_label(mid, boxes_y + 36, font=self.fonts.small, fill=t.text_muted,
+                          text="Drag the gold hand or the little planet, type in the boxes, "
+                               "or use the arrow keys on the dial")
 
         # The preset panel at the bottom, with Find Recipe on its right.
         x1, x2 = 24, width - 24
