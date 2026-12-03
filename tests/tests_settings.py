@@ -1,6 +1,4 @@
-# unit tests for the Settings class (remembering the light/dark theme)
-# every test uses its own temporary folder so the real data/settings.json is never touched
-# run from the top folder of the repo: python3 -m unittest discover -s tests -v
+# unit tests for the Settings class (light/dark theme)
 
 import os
 import tempfile
@@ -8,40 +6,40 @@ import unittest
 
 from model.settings import Settings
 
-
+# test for the settings
 class TestSettings(unittest.TestCase):
 
-    # runs before every test: new temporary folder with the settings file path inside it
+    # helper function that runs before every test that makes a new temp empty folder
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
-        self.path = os.path.join(self.temp_dir.name, "settings.json") # file doesn't exist yet
+        self.path = os.path.join(self.temp_dir.name, "settings.json") # path to settings.json in the temp folder (file doens't exist yet)
         self.settings = Settings(self.path)
 
-    # runs after every test: deletes the temporary folder and everything in it
+    #  helper function that runs after every test that deletes the temporary folder and everything in it
     def tearDown(self):
         self.temp_dir.cleanup()
 
-    # no settings file yet (first time the app opens), so it stays on the dark theme
+    # test for the settings on first time opening the app (should be on dark theme)
     def test_missing_file_keeps_dark(self):
         self.settings.load()
         self.assertEqual(self.settings.theme, "dark")
 
-    # the theme choice is remembered the next time the app opens
+    # test to check if the chosen theme was saved from last time
     def test_remembers_theme(self):
         self.settings.set_theme("light")
         self.settings.save()
 
-        # new Settings is like opening the app again
-        new_settings = Settings(self.path)
-        new_settings.load()
-        self.assertEqual(new_settings.theme, "light")
+        # opening the app again and checking settings
+        reopen_settings = Settings(self.path)
+        reopen_settings.load()
+        self.assertEqual(reopen_settings.theme, "light")
 
-    # only dark and light are allowed
+    # test for dark and light mode settings (no other setting allowed)
     def test_unknown_theme_raises(self):
         with self.assertRaises(ValueError):
-            self.settings.set_theme("blue")
+            self.settings.set_theme("green")
 
-    # damaged settings file is ignored and the theme stays dark
+    # test for damaged settings file ( file should be ignored and the theme should be dark)
     def test_damaged_file_keeps_dark(self):
         with open(self.path, "w") as f:
             f.write("not json")
@@ -50,6 +48,6 @@ class TestSettings(unittest.TestCase):
         self.assertEqual(self.settings.theme, "dark")
 
 
-# runs only this file's tests: python3 -m tests.tests_settings (from the top folder)
+# runs only this file's tests (python3 -m tests.tests_settings)
 if __name__ == "__main__":
     unittest.main()
