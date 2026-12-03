@@ -58,6 +58,7 @@ class TestRecipe(unittest.TestCase):
     def test_bad_time(self):
 
         # the 0 and 86401 should give an error, from 1 second up to 24 hours is allowed
+        # True should also give an error, since Python counts True as 1 but it's not a real time
         for time in [0, 86401, True]: # 24 hours = 86,400 secs
             with self.subTest(time_seconds=time):
                 with self.assertRaises(RecipeError) as err:
@@ -110,7 +111,7 @@ class TestRecipeBook(unittest.TestCase):
     # helper function that runs before every test that makes a new temp empty folder 
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
-        self.path = os.path.join(self.temp_dir.name, "recipes.json") # path to recipes.json in the temp folder (file doens't exist yet)
+        self.path = os.path.join(self.temp_dir.name, "recipes.json") # path to recipes.json in the temp folder (file doesn't exist yet)
         self.book = RecipeBook(self.path)
 
     #  helper function that runs after every test that deletes the temporary folder and everything in it

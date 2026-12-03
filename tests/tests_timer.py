@@ -9,7 +9,7 @@ from model.cooking_timer import step_size, time_from_parts, format_clock, format
 # tests for the timer (uses a fake clock so the tests don't have to actually wait)
 class TestCookingTimer(unittest.TestCase):
 
-    # helper function that runs before every test that makes a new timer with the fake clock at 0
+    # function that runs before every test that makes a new timer with the fake clock at 0
     def setUp(self):
         self.now = 0
         self.timer = CookingTimer(clock=self.fake_clock)
@@ -113,22 +113,20 @@ class TestTimerHelpers(unittest.TestCase):
     # test for how much the - and + buttons change the time (checked at the edge of each range)
     def test_step_size(self):
         self.assertEqual(step_size(3600), 1800) # exactly 1h should have 30 min, (1h=3600)
-        self.assertEqual(step_size(3650), 3600) # over 1h should have 1h, ()
+        self.assertEqual(step_size(3601), 3600) # over 1h should have 1h
         self.assertEqual(step_size(900), 300) # 15 min should have 5 min, (15m=900, 5m=300)
-        self.assertEqual(step_size(850), 60) # under 15 min should have 1 min
+        self.assertEqual(step_size(899), 60) # under 15 min should have 1 min
         self.assertEqual(step_size(300), 60) # 5 min should have 1 min
-        self.assertEqual(step_size(250), 30) # under 5 min should have 30 secs
+        self.assertEqual(step_size(299), 30) # under 5 min should have 30 secs
         self.assertEqual(step_size(60), 30) # 1 min should have 30 secs
-        self.assertEqual(step_size(50), 10) # under 1 min should have 10 secs
+        self.assertEqual(step_size(59), 10) # under 1 min should have 10 secs
 
     # test for turning the hours, minutes and seconds boxes into seconds (empty boxes count as 0)
     def test_time_from_parts(self):
         self.assertEqual(time_from_parts("1", "23", "0"), 4980) # 1 hour 23 min = 4980
         self.assertEqual(time_from_parts("", "", ""), 0)
-
-        # check edge points
         self.assertEqual(time_from_parts("24", "0", "0"), 86400) # 24 hours is the maximum allowed
-        self.assertEqual(time_from_parts("0", "0", "1"), 1) # 1 second is the least allowed
+        self.assertEqual(time_from_parts("0", "0", "1"), 1)
 
     # test for wrong values in the boxes
     def test_time_from_parts_bad_input(self):
