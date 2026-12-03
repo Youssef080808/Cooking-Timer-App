@@ -1,6 +1,6 @@
 """One recipe, and the rules that make a recipe valid."""
 
-from model.kitchen_timer import MAX_SECONDS
+from model.cooking_timer import MAX_SECONDS
 
 # The names of the fields a recipe has in the recipe file.
 FIELDS = ("name", "author", "time_seconds", "ingredients", "steps")

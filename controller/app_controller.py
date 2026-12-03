@@ -6,7 +6,7 @@ from tkinter import messagebox
 
 from controller.recipe_controller import RecipeController
 from controller.timer_controller import TimerController
-from model.kitchen_timer import KitchenTimer
+from model.cooking_timer import CookingTimer
 from model.recipe_book import RecipeBook
 from model.settings import Settings, SettingsFileError
 from view.theme import Fonts, other_theme, theme_by_name
@@ -62,7 +62,7 @@ class AppController:
 
         # The timer (model) and the controller that runs it.
         self.timer_controller = TimerController(
-            KitchenTimer(), self.screens["dial"],
+            CookingTimer(), self.screens["dial"],
             on_time_up=lambda: self.show_screen("dial"))
 
         # The recipe book (model) and the controller for the Find Recipe screen.

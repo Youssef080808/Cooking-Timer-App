@@ -1,6 +1,6 @@
 # Cooking Timer
 
-A kitchen timer with recipes, made with Python 3 and Tkinter for COMP 361, Assignment 4.
+A cooking timer with recipes, made with Python 3 and Tkinter for COMP 361, Assignment 4.
 
 Set a time with the dial, the time boxes or a preset, start and stop the timer, and
 pick a recipe from your own recipe list to set the timer to its time. You can also
@@ -90,7 +90,7 @@ This is the timer itself.
   gold sun in the middle, and a gold arc shows how much time is left.
   - Drag the **gold hand** to set the minutes, or drag the **little planet** to set
     the seconds. Going round past 0 carries on into the next minute or hour, like
-    winding a real kitchen timer.
+    winding a real cooking timer.
   - Or press **Tab** until the dial has a blue ring, then use the arrow keys:
     **Up/Down** = 1 minute, **Right/Left** = 1 second, **Page Up/Page Down** = 1 hour.
 - **− and + buttons** change the time by an amount that depends on the time set:

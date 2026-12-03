@@ -1,6 +1,6 @@
 """RecipeController: connects the Find Recipe screen to the RecipeBook."""
 
-from model.kitchen_timer import TimerError, format_friendly, time_from_parts
+from model.cooking_timer import TimerError, format_friendly, time_from_parts
 from model.recipe import Recipe, RecipeError
 from model.recipe_book import RecipeFileError
 

@@ -15,7 +15,7 @@ The user can set the time on it:
 
 import math
 
-from model.kitchen_timer import MAX_SECONDS
+from model.cooking_timer import MAX_SECONDS
 from view.theme import blend
 from view.widgets import SpaceBackground
 

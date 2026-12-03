@@ -31,7 +31,7 @@ class TimerState(Enum):
     FINISHED = "finished"  # the countdown reached zero
 
 
-class KitchenTimer:
+class CookingTimer:
     """Counts down from a set number of seconds.
 
     Instead of subtracting one second at a time, the timer remembers the

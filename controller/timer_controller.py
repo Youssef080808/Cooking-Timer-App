@@ -1,8 +1,8 @@
-"""TimerController: connects the Dial & Preset screen to the KitchenTimer."""
+"""TimerController: connects the Dial & Preset screen to the CookingTimer."""
 
 import math
 
-from model.kitchen_timer import (MAX_SECONDS, TimerError, TimerState,
+from model.cooking_timer import (MAX_SECONDS, TimerError, TimerState,
                                  format_friendly, step_size, time_from_parts)
 from view.time_up_effect import TimeUpEffect
 
@@ -20,7 +20,7 @@ class TimerController:
     """Its only job: the timer.
 
     It turns what the user does on the Dial & Preset screen (START, STOP,
-    presets, dial, boxes, - and +) into calls on the KitchenTimer, then
+    presets, dial, boxes, - and +) into calls on the CookingTimer, then
     shows the result on the screen. While the timer runs it checks it
     10 times a second, and starts the "time's up" effect when it ends.
     """
@@ -28,7 +28,7 @@ class TimerController:
     TICK_MS = 100   # how often the screen is updated while counting down
 
     def __init__(self, timer, screen, on_time_up=None):
-        """timer: the KitchenTimer, screen: the DialScreen.
+        """timer: the CookingTimer, screen: the DialScreen.
         on_time_up: optional function called when the time runs out
         (the app uses it to bring the Dial screen to the front)."""
         self.timer = timer
